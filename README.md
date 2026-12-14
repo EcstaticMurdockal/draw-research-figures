@@ -9,11 +9,39 @@
   <a href="references/style.md"><img src="docs/guide.svg" alt="Style guide" height="36"></a>
 </p>
 
-**Draw Research Figures** is an AI skill that turns a methods section, a set of equations, or a rough sketch into an illustrated paper figure and a separate 16:9 slide. You check what each arrow means, then review both layouts. Labels, illustrations, and connectors stay editable in **PowerPoint** and **draw.io**.
+**Draw Research Figures** turns research notes into an illustrated paper figure and a separate 16:9 slide. Follow a sample through the model, inspect the equations beside each operation, and compare measured results in the same diagram. The labels, formulas, drawings and arrows stay editable in **PowerPoint** and **draw.io**.
+
+You review the scientific logic first. Then you see both layouts before export. [How technical details are checked](references/density.md)
+
+## Dengue prediction
+
+*Forecasting · Six experiments in Brazil* · [Figure specification](examples/dengue-prediction/dengue-prediction.json) · [Example prompt](#try-a-prompt)
+
+Which model would you choose if large misses mattered most? The shared GRU had the lowest RMSE across all four history windows. The adaptive ensemble had the lowest MAE. The two plots show how close they came.
+
+![One-month-ahead dengue forecasting across Brazil. A rolling timeline separates fitting, validation and scoring. The shared GRU uses each municipality’s own scale. The 50-municipality diagnostics and nationwide internal validation have separate results.](examples/dengue-prediction/dengue-prediction-paper.png)
+
+<details>
+<summary><strong>See the slide</strong> · Compare the two error metrics alongside the model</summary>
+
+![The 16:9 version keeps the local and shared objectives, climate inputs and GRU readout on the left. The right column shows the ensemble weights, MAE and RMSE for four lookbacks.](examples/dengue-prediction/dengue-prediction-talk.png)
+
+</details>
+
+| Layout | Editable files | Exports |
+| --- | --- | --- |
+| Paper | [PowerPoint](examples/dengue-prediction/dengue-prediction-paper.pptx?raw=1) · [draw.io](examples/dengue-prediction/dengue-prediction-paper.drawio?raw=1) | [PDF](examples/dengue-prediction/dengue-prediction-paper.pdf) · [PNG](examples/dengue-prediction/dengue-prediction-paper.png) |
+| Slide | [PowerPoint](examples/dengue-prediction/dengue-prediction-talk.pptx?raw=1) · [draw.io](examples/dengue-prediction/dengue-prediction-talk.drawio?raw=1) | [PDF](examples/dengue-prediction/dengue-prediction-talk.pdf) · [PNG](examples/dengue-prediction/dengue-prediction-talk.png) |
+
+**How to read the evidence**
+
+Experiments 1–5 used a fixed sample of 50 municipalities. The 23.0–24.5% reduction in pooled MAE compares shared and local GRUs in that sample. Experiment 6 compared four history-only approaches in all 5,570 municipalities. It reused the 2019–2023 targets, so future-period validation remains open.
+
+The plots show two of the four national approaches. Each point averages three run-level scores from Table 6B. The filled circles mark the shared GRU and the open diamonds mark the adaptive ensemble. The tables give the exact means. The plots omit variation across runs.
 
 ## Access Is Not Use
 
-*Featured research · Health economics* · [Figure specification](examples/access-is-not-use/access-is-not-use.json) · [Example prompt](#try-a-prompt)
+*Mechanism · Health economics* · [Figure specification](examples/access-is-not-use/access-is-not-use.json) · [Example prompt](#explain-the-hearing-aid-mechanism)
 
 A subsidy can help more people buy hearing aids. When a new user asks for a follow-up visit, does an existing user lose care? The two calendars show why that depends on clinic capacity.
 
@@ -77,7 +105,27 @@ The encoder packs the input into a state. The readout inspects it. The dashed te
 
 Download and unzip the repository. Open the folder in an AI coding agent that can read files and run Python. Ask it to follow [SKILL.md](SKILL.md) and attach your research notes. If you’ve already installed the skill, invoke `$draw-research-figures` directly.
 
-Here’s a short prompt for the [featured example](#access-is-not-use).
+### Recreate the forecasting figure
+
+Try this with the [included data and equations](examples/dengue-prediction/dengue-prediction.json). The example reproduces the figures from reported results. Training the forecasting models would require separate data and code.
+
+```text
+Use $draw-research-figures with the Dengue prediction example.
+Keep the data, rolling split, model internals and all six experiments
+in one diagram. Show where the city-specific scales enter the forecast
+and how the climate branch differs from the history-only model.
+
+Keep the 50-municipality comparison separate from national validation.
+Plot G0 and the adaptive ensemble from the two supplied matrices.
+Let readers check the four lookbacks against the exact means.
+
+First show me the equations and evidence behind the arrows.
+After I approve them, preview both the paper and the 16:9 layout.
+```
+
+### Explain the hearing-aid mechanism
+
+Here’s a short prompt for the [hearing-aid example](#access-is-not-use).
 
 ```text
 Use $draw-research-figures to illustrate this model for a paper and a talk.
@@ -99,13 +147,14 @@ mechanism. Show me the logic first, then let me review both layouts.
 
 ## Build locally
 
-To reproduce the figures in the gallery, run the following commands from the repository root. These commands use a Bash shell and Python 3.10 or newer. Make sure `fc-match` (Fontconfig) and `soffice` (LibreOffice) are on your path. The examples use **Caveat** for headings and **Nunito** for labels. Install the regular and bold faces for matching typography. The example PowerPoints include the [open fonts](docs/font-licenses.txt).
+To reproduce the figures in the gallery, run the following commands from the repository root. These commands use a Bash shell and Python 3.10 or newer. Make sure `fc-match` (Fontconfig) and `soffice` (LibreOffice) are on your path. The examples use **Caveat** for headings and **Nunito** for labels. Install the regular and bold faces for matching typography. The equations use **Liberation Serif**. The example PowerPoints include the [open fonts](docs/font-licenses.txt).
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install "python-pptx>=1,<2" Pillow PyMuPDF fonttools
 
+python3 -B scripts/figure.py examples/dengue-prediction/dengue-prediction.json out/dengue --final
 python3 -B scripts/figure.py examples/access-is-not-use/access-is-not-use.json out/aftercare --final
 python3 -B scripts/figure.py assets/example.json out/recall --final
 python3 -B scripts/figure.py assets/model.json out/feedback --final
@@ -113,6 +162,6 @@ python3 -B scripts/figure.py assets/model.json out/feedback --final
 
 For your own figure, copy a specification and run `--check` to test the graph and geometry. Use `--proof` for layout previews. After review, `--final` writes an editable PowerPoint, a draw.io diagram, a vector PDF, and a high-resolution PNG for each layout.
 
-The builder checks labels and arrow endpoints across the editable files. Check the scientific interpretation against your source and verify connector bends after moving a group.
+The builder checks formula indices, table dimensions, plot ranges, labels and arrow endpoints across the editable files. When you change a matrix, rebuild the figure to update the plot. Check the scientific interpretation against your source and verify connector bends after moving a group.
 
 [Research checks](references/logic.md) · [Drawing guide](references/style.md) · [File format and build options](references/build.md) · [Example files](examples/)

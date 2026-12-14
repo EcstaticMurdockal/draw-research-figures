@@ -4,6 +4,7 @@ from urllib.parse import quote
 from xml.etree import ElementTree as ET
 import re, zlib, subprocess
 from functools import lru_cache
+from html import escape
 from PIL import ImageFont
 from pptx import Presentation
 from pptx.util import Pt
@@ -143,6 +144,8 @@ class Canvas:
         self.counter=1
         self.groups={}
         self.texts=[]
+        self.mathematics={}
+        self.math_boxes=[]
         self.issues=[]
         self.edges=[]
 
@@ -179,7 +182,7 @@ class Canvas:
         self.vertex(b,kind+f'fillColor={css(fill)};strokeColor={css(stroke)};strokeWidth={px(weight)};dashed={int(dash)};html=0;',parent=parent)
         return s
 
-    def text(self,t,b,size,font='Nunito',bold=False,c=INK,align='center',parent=None,name='Label'):
+    def text(self,t,b,size,font='Nunito',bold=False,c=INK,align='center',parent=None,name='Label',runs=None):
         font=face(t,font)
         self.doc.fonts.add(font)
         # Allow room for broader fallback lettering in the browser.
@@ -205,19 +208,32 @@ class Canvas:
             p.alignment=dict(center=PP_ALIGN.CENTER,left=PP_ALIGN.LEFT,right=PP_ALIGN.RIGHT)[align]
             p.space_before=p.space_after=Pt(0)
             p.line_spacing=Pt(size*1.16)
-            r=p.add_run()
-            r.text=line
-            r.font.name=font
-            r.font.size=Pt(size)
-            r.font.bold=bold
-            r.font.color.rgb=rgb(c)
-            sub(r._r.get_or_add_rPr(),'a:ea',typeface=font)
+            for kind,chunk in (runs or [('',line)]):
+                r=p.add_run()
+                r.text=chunk
+                r.font.name=font
+                r.font.size=Pt(size)
+                r.font.bold=bold
+                r.font.color.rgb=rgb(c)
+                if kind:
+                    r._r.get_or_add_rPr().set('baseline','-23500' if kind=='sub' else '32000')
+                sub(r._r.get_or_add_rPr(),'a:ea',typeface=font)
         style=('text;html=0;whiteSpace=nowrap;verticalAlign=middle;spacing=0;spacingTop=0;spacingBottom=0;'
                'spacingLeft=0;spacingRight=0;overflow=visible;strokeColor=none;fillColor=none;'
                f'align={align};fontSize={px(web_size)};fontStyle={int(bold)};fontColor={css(c)};fontFamily={web_face};')
-        self.vertex(b,style,t,parent)
         self.texts.append(t)
         mw,mh=text_size(t,font,bold,size)
+        if runs:
+            self.math_boxes.append((t,b))
+            html=''.join(f'<{k}>{escape(s)}</{k}>' if k else escape(s) for k,s in runs)
+            st=style.replace('html=0;', 'html=1;')
+            if font=='Liberation Serif':st=st.replace('fontFamily=Liberation Serif;', 'fontFamily=Liberation Serif, Times New Roman, serif;')
+            cell=self.vertex(b,st,html,parent)
+            self.mathematics[s.name]=(cell.get('id'),runs,html)
+            mw=sum(text_size(s,font,bold,size*(.84 if k else 1))[0] for k,s in runs)
+            mh=size*1.32
+        else:
+            self.vertex(b,style,t,parent)
         if mw>b[2]+.75 or mh>b[3]+1:
             self.issues.append(f'{name}: {t!r} needs {mw:.1f} x {mh:.1f} pt, has {b[2]:.1f} x {b[3]:.1f}')
         return s

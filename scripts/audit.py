@@ -2,6 +2,7 @@
 from pathlib import Path
 from collections import Counter
 from urllib.parse import unquote
+from html import unescape
 from xml.etree import ElementTree as ET
 import base64, re, shutil, subprocess, tempfile, unicodedata, zipfile, zlib
 import fitz
@@ -37,8 +38,19 @@ def verify(stem,doc):
             for k,grp in p.groups.items():
                 node='node-'+k
                 must(node in mx and ids.get(str(grp.shape_id))==node,'Missing group '+k)
-            ppt_labels=Counter(e.text for e in root.findall('.//a:t',NS) if e.text)
-            mx_labels=Counter(t for c in cells for t in c.get('value','').splitlines() if t)
+            ppt_labels=Counter(''.join(t.text or '' for t in para.findall('.//a:t',NS))
+                               for para in root.findall('.//a:p',NS) if any(t.text for t in para.findall('.//a:t',NS)))
+            for name,(ident,runs,rich) in p.mathematics.items():
+                must(mx[ident].get('value')==rich and 'html=1;' in mx[ident].get('style'),'Lost draw.io formula '+name)
+                shapes=[sp for sp in root.findall('.//p:sp',NS) if sp.find('p:nvSpPr/p:cNvPr',NS).get('name')==name]
+                must(len(shapes)==1, 'Missing or duplicate equation '+name)
+                actual=[(r.find('a:rPr',NS).get('baseline',''),r.findtext('a:t','',NS)) for r in shapes[0].findall('.//a:r',NS)]
+                want=[({'sub':'-23500','sup':'32000','':''}[k],v) for k,v in runs]
+                must(actual==want, 'Incorrect PowerPoint indices '+name)
+            def label(c):
+                value=c.get('value','')
+                return unescape(re.sub(r'</?(sub|sup)>','',value)) if 'html=1;' in c.get('style','') else value
+            mx_labels=Counter(t for c in cells for t in label(c).splitlines() if t)
             expected=Counter(t for value in p.texts for t in value.splitlines() if t)
             must(expected==ppt_labels==mx_labels,'Editable label mismatch across sources')
             connectors={e.find('p:nvCxnSpPr/p:cNvPr',NS).get('name'):e for e in root.findall('.//p:cxnSp',NS)}
@@ -59,6 +71,20 @@ def verify(stem,doc):
 def compact(s):
     return ''.join(unicodedata.normalize('NFKC',s).split()).replace('\u00ad','')
 
+def math_in_reading_order(page, label, bounds):
+    # A fallback symbol can be emitted last in the PDF stream. Read its actual
+    # position in this single-line formula, requiring all characters in order.
+    x,y,w,h=bounds
+    chars=[]
+    for block in page.get_text('rawdict')['blocks']:
+        for line in block.get('lines',[]):
+            for span in line['spans']:
+                for c in span['chars']:
+                    a,b,r,d=c['bbox']
+                    if x-.3<=(a+r)/2<=x+w+.3 and y-.3<=(b+d)/2<=y+h+.3:
+                        chars.append((c['origin'][0],c['c']))
+    return compact(''.join(c for _,c in sorted(chars,key=lambda t:t[0])))==compact(label)
+
 def render(stem,doc,out,proof):
     exe=shutil.which('soffice') or shutil.which('libreoffice')
     must(exe,'Provide LibreOffice or a compatible local PowerPoint renderer')
@@ -73,6 +99,9 @@ def render(stem,doc,out,proof):
             s=compact(page.get_text())
             must('\ufffd' not in s,'Missing text glyphs')
             missing=[t for label in scene.texts for t in label.splitlines() if compact(t) not in s]
+            for t,b in scene.math_boxes:
+                if t in missing and math_in_reading_order(page,t,b):
+                    missing.remove(t)
             must(not missing,'Inspect PDF for missing text, glyphs or clipping. Check '+str(missing))
             for x0,y0,x1,y1,*_ in page.get_text('words'):
                 must(x0>=-1 and y0>=-1 and x1<=doc.w+1 and y1<=doc.h+1,'Printed text extends beyond page')

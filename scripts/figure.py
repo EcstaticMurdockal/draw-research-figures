@@ -5,6 +5,7 @@ from pathlib import Path
 from itertools import combinations
 from native import Document, PORTS, INK, face, text_size
 from audit import verify, render
+import insets
 
 def require(ok,msg):
     if not ok:raise ValueError(msg)
@@ -39,6 +40,9 @@ def views(spec,which):
 def validate(spec):
     ns,es=spec['nodes'],spec['edges']
     require(ns,'No components')
+    data=spec.get('insets',{})
+    insets.check(data)
+    require(not any('inset-'+k in ns for k in data),'Inset and node name collision')
     for key,obj in list(ns.items())+list(es.items()):
         require(re.fullmatch(r'[A-Za-z0-9_-]+',key),'Use stable IDs for '+key)
         require(obj.get('source','').strip(),f'{key} has no source locator')
@@ -48,11 +52,23 @@ def validate(spec):
         require(e['src'] in ns and e['dst'] in ns and e.get('meaning','').strip(),f'Invalid relation {key}')
         require(e.get('kind','flow') in ('flow','return','condition','association','leader'),f'Invalid kind for {key}')
     require(len(views(spec,'paper'))==1,'Use a separate specification per paper figure')
+    # Only scope approved elaborations. A typo cannot silently suppress coverage.
+    optional = spec.get('paper_only',{})
+    if 'paper_only' in spec:
+        require(isinstance(optional,dict) and optional.get('reason','').strip(),
+                'Document the approved reason for paper-only details')
+        require(set(optional)<={'nodes','edges','insets','reason'}, 'Unknown paper-only field')
+        for name, registry in [('nodes',ns), ('edges',es), ('insets',data)]:
+            names = optional.get(name,[])
+            require(isinstance(names,list) and len(set(names))==len(names) and set(names)<=registry.keys(),
+                    'Unknown or repeated paper-only '+name)
     for which in ('paper','talk'):
-        vn,ve=set(),set()
+        excluded=optional if which=='talk' else {}
+        vn,ve,vi=set(),set(),set()
         for layout in views(spec,which):
             w,h=layout.get('size',[960,540])
             if which=='talk':require(abs(w/h-16/9)<.002,'Expected widescreen slide')
+            vi.update(layout.get('inset_boxes',{}))
             keys=set(layout['boxes'])
             require(keys<=ns.keys(),f'Unexpected components {keys-ns.keys()}')
             vn|=keys
@@ -62,8 +78,10 @@ def validate(spec):
                 require(route.get('start','R') in PORTS and route.get('end','L') in PORTS,f'{key}: invalid port')
                 require(not e.get('label') or 'label_box' in route,f'{key}: place the approved edge label')
                 ve.add(key)
-        require(vn==set(ns),f'{which}: missing components {ns.keys()-vn}')
-        require(ve==set(es),f'{which}: missing connections {es.keys()-ve}')
+        for kind,seen,registry in [('nodes',vn,ns),('edges',ve,es),('insets',vi,data)]:
+            expected=set(registry)-set(excluded.get(kind,[]))
+            require(seen==expected,f'{which}: check {kind} IDs {seen^expected}')
+        require(vn,'Each view needs at least one component')
 
 def node(p,key,n,pos,s,custom,talk):
     x,y,w,h=b=pos['b']
@@ -90,7 +108,11 @@ def node(p,key,n,pos,s,custom,talk):
     title_font=opt('font','Nunito')
     detail_font=opt('detail_font','Nunito')
     title_height=title_size*1.16*(title.count('\n')+1)
-    detail_height=detail_size*1.16*(detail.count('\n')+1) if detail else 0
+    math_detail=opt('math_detail',False)
+    detail_runs=insets.runs(detail) if math_detail else None
+    if detail_runs:
+        detail=''.join(value for _,value in detail_runs)
+    detail_height=detail_size*(1.36 if math_detail else 1.16)*(detail.count('\n')+1) if detail else 0
     textgap=opt('text_gap',1.3*s) if detail else 0
     total=title_height+detail_height+textgap
     if pic and pic!='none':
@@ -111,7 +133,7 @@ def node(p,key,n,pos,s,custom,talk):
     ty+=(th-total)/2
     if ty<y+pad-.75 or ty+total>y+h-pad+.75:p.issues.append(f'{key}: increase height or reduce line count')
     parts.append(p.text(title,[tx,ty,tw,title_height],title_size,title_font,opt('bold',True),opt('color',INK),align,parent,key))
-    if detail:parts.append(p.text(detail,[tx,ty+title_height+textgap,tw,detail_height],detail_size,detail_font,False,opt('detail_color','soft'),align,parent,key))
+    if detail:parts.append(p.text(detail,[tx,ty+title_height+textgap,tw,detail_height],detail_size,detail_font,False,opt('detail_color','soft'),align,parent,key,runs=detail_runs))
     p.finish(key,parts)
 
 def compose(doc,spec,v,which,i):
@@ -144,6 +166,11 @@ def compose(doc,spec,v,which,i):
     for key,pos in boxes.items():
         bound(key,pos['b'])
         node(p,key,ns[key],pos,s,custom,talk)
+    for key,item in v.get('inset_boxes',{}).items():
+        pos=object_at(item)
+        bound(key,pos['b'])
+        parts['inset:'+key]=pos['b']
+        insets.draw(p,key,spec['insets'],pos,s)
     tracks=[]
     for key,r in v.get('routes',{}).items():
         e=es[key]
