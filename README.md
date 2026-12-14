@@ -1,0 +1,118 @@
+<p align="center">
+  <img src="docs/cover.svg" alt="Draw Research Figures — Editable diagrams for papers and talks" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/EcstaticMurdockal/draw-research-figures/archive/refs/heads/main.zip"><img src="docs/download.svg" alt="Download ZIP" height="36"></a>
+  <a href="#try-a-prompt"><img src="docs/prompt.svg" alt="Try a prompt" height="36"></a>
+  <a href="#build-locally"><img src="docs/build.svg" alt="Build locally" height="36"></a>
+  <a href="references/style.md"><img src="docs/guide.svg" alt="Style guide" height="36"></a>
+</p>
+
+**Draw Research Figures** is an AI skill that turns a methods section, a set of equations, or a rough sketch into an illustrated paper figure and a separate 16:9 slide. You check what each arrow means, then review both layouts. Labels, illustrations, and connectors stay editable in **PowerPoint** and **draw.io**.
+
+## Access Is Not Use
+
+*Featured research · Health economics* · [Figure specification](examples/access-is-not-use/access-is-not-use.json) · [Example prompt](#try-a-prompt)
+
+A subsidy can help more people buy hearing aids. When a new user asks for a follow-up visit, does an existing user lose care? The two calendars show why that depends on clinic capacity.
+
+![A hearing-aid subsidy lowers the net price and may increase adoption. If the clinic has spare appointments, existing care can stay the same. If the clinic is full and capacity is fixed, support per unit of load falls as weighted caseload rises.](examples/access-is-not-use/access-is-not-use-paper.png)
+
+<details>
+<summary><strong>See the slide</strong> · Follow the patient’s question from the counter to two possible answers</summary>
+
+![A patient asks “Any openings?” The guide points to an open slot or a full calendar. The equation h = K/D applies to the full, fixed-capacity case.](examples/access-is-not-use/access-is-not-use-talk.png)
+
+</details>
+
+| Layout | Editable files | Exports |
+| --- | --- | --- |
+| Paper | [PowerPoint](examples/access-is-not-use/access-is-not-use-paper.pptx?raw=1) · [draw.io](examples/access-is-not-use/access-is-not-use-paper.drawio?raw=1) | [PDF](examples/access-is-not-use/access-is-not-use-paper.pdf) · [PNG](examples/access-is-not-use/access-is-not-use-paper.png) |
+| Slide | [PowerPoint](examples/access-is-not-use/access-is-not-use-talk.pptx?raw=1) · [draw.io](examples/access-is-not-use/access-is-not-use-talk.drawio?raw=1) | [PDF](examples/access-is-not-use/access-is-not-use-talk.pdf) · [PNG](examples/access-is-not-use/access-is-not-use-talk.png) |
+
+The calendar marks are illustrative. The model holds allocation weights fixed when comparing how much follow-up care existing users receive.
+
+## Picture recall
+
+*Experimental design · Fictional example* · [Figure specification](assets/example.json)
+
+Both groups study eight word–picture pairs. One group spends four seconds guessing and two seconds seeing each pair. The other sees the pair for all six seconds. Everyone takes the same test 24 hours later.
+
+![The two study routines converge on a test 24 hours later. Each reader names the pictures from word cues and receives a score from zero to eight.](examples/picture-recall/picture-recall-paper.png)
+
+<details>
+<summary><strong>See the slide</strong> · The shared test moves below the two groups</summary>
+
+![The two study conditions sit side by side above a common 24-hour recall test, with the same timing and score range as the paper figure.](examples/picture-recall/picture-recall-talk.png)
+
+</details>
+
+| Layout | Editable files | Exports |
+| --- | --- | --- |
+| Paper | [PowerPoint](examples/picture-recall/picture-recall-paper.pptx?raw=1) · [draw.io](examples/picture-recall/picture-recall-paper.drawio?raw=1) | [PDF](examples/picture-recall/picture-recall-paper.pdf) · [PNG](examples/picture-recall/picture-recall-paper.png) |
+| Slide | [PowerPoint](examples/picture-recall/picture-recall-talk.pptx?raw=1) · [draw.io](examples/picture-recall/picture-recall-talk.drawio?raw=1) | [PDF](examples/picture-recall/picture-recall-talk.pdf) · [PNG](examples/picture-recall/picture-recall-talk.png) |
+
+## State feedback
+
+*Model architecture · Fictional example* · [Figure specification](assets/model.json)
+
+The encoder packs the input into a state. The readout inspects it. The dashed teal arrow takes the state back to the encoder only when another time step exists.
+
+![Input passes through the encoder to the state and then to the readout. A dashed return arrow leads from state to encoder only if a next time step exists.](examples/state-feedback/state-feedback-paper.png)
+
+<details>
+<summary><strong>See the slide</strong> · The return path wraps around its condition</summary>
+
+![The encoder sits above the state. The readout is on the left, with the conditional feedback loop on the right.](examples/state-feedback/state-feedback-talk.png)
+
+</details>
+
+| Layout | Editable files | Exports |
+| --- | --- | --- |
+| Paper | [PowerPoint](examples/state-feedback/state-feedback-paper.pptx?raw=1) · [draw.io](examples/state-feedback/state-feedback-paper.drawio?raw=1) | [PDF](examples/state-feedback/state-feedback-paper.pdf) · [PNG](examples/state-feedback/state-feedback-paper.png) |
+| Slide | [PowerPoint](examples/state-feedback/state-feedback-talk.pptx?raw=1) · [draw.io](examples/state-feedback/state-feedback-talk.drawio?raw=1) | [PDF](examples/state-feedback/state-feedback-talk.pdf) · [PNG](examples/state-feedback/state-feedback-talk.png) |
+
+## Try a prompt
+
+Download and unzip the repository. Open the folder in an AI coding agent that can read files and run Python. Ask it to follow [SKILL.md](SKILL.md) and attach your research notes. If you’ve already installed the skill, invoke `$draw-research-figures` directly.
+
+Here’s a short prompt for the [featured example](#access-is-not-use).
+
+```text
+Use $draw-research-figures to illustrate this model for a paper and a talk.
+
+A subsidy lowers the price of a hearing aid and may bring in new users.
+New and existing users share a clinic’s follow-up appointments.
+
+Compare a clinic with spare appointments to one that is fully booked.
+In the second case, hold capacity K fixed. As weighted caseload D rises,
+support per unit of load falls (h = K/D). Existing users may get less care.
+
+Keep the formula on the fully booked branch. Label this as a model
+mechanism. Show me the logic first, then let me review both layouts.
+```
+
+**Check the logic first.** An arrow straight from “more hearing aids” to “less care” would hide the assumption that new visits compete for scarce appointments.
+
+**Review both layouts next.** Look for the equation beside the full calendar in each preview. If it sits above both calendars, readers could easily apply it to the wrong case.
+
+## Build locally
+
+To reproduce the figures in the gallery, run the following commands from the repository root. These commands use a Bash shell and Python 3.10 or newer. Make sure `fc-match` (Fontconfig) and `soffice` (LibreOffice) are on your path. The examples use **Caveat** for headings and **Nunito** for labels. Install the regular and bold faces for matching typography. The example PowerPoints include the [open fonts](docs/font-licenses.txt).
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install "python-pptx>=1,<2" Pillow PyMuPDF fonttools
+
+python3 -B scripts/figure.py examples/access-is-not-use/access-is-not-use.json out/aftercare --final
+python3 -B scripts/figure.py assets/example.json out/recall --final
+python3 -B scripts/figure.py assets/model.json out/feedback --final
+```
+
+For your own figure, copy a specification and run `--check` to test the graph and geometry. Use `--proof` for layout previews. After review, `--final` writes an editable PowerPoint, a draw.io diagram, a vector PDF, and a high-resolution PNG for each layout.
+
+The builder checks labels and arrow endpoints across the editable files. Check the scientific interpretation against your source and verify connector bends after moving a group.
+
+[Research checks](references/logic.md) · [Drawing guide](references/style.md) · [File format and build options](references/build.md) · [Example files](examples/)
