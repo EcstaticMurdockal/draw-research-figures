@@ -1,0 +1,14 @@
+interface:
+  display_name: Draw Research Figures
+  short_description: Illustrate research for papers and talks in a comic style
+  default_prompt: Use $draw-research-figures to turn my research into editable comic-style
+    diagrams. Show me the logic first, then both layouts for separate approval.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

@@ -1,0 +1,85 @@
+"""Validate both native files, render the actual PowerPoint and recover its printed labels."""
+from pathlib import Path
+from collections import Counter
+from urllib.parse import unquote
+from xml.etree import ElementTree as ET
+import base64, re, shutil, subprocess, tempfile, unicodedata, zipfile, zlib
+import fitz
+
+NS={'p':'http://schemas.openxmlformats.org/presentationml/2006/main',
+    'a':'http://schemas.openxmlformats.org/drawingml/2006/main'}
+
+def must(ok,message):
+    if not ok:raise ValueError(message)
+
+def verify(stem,doc):
+    xml=ET.parse(str(stem)+'.drawio')
+    pages=xml.findall('diagram')
+    must(len(pages)==len(doc.pages),'Wrong draw.io page count')
+    with zipfile.ZipFile(str(stem)+'.pptx') as z:
+        must(z.testzip() is None,'PowerPoint package is damaged')
+        for n,(pg,p) in enumerate(zip(pages,doc.pages),1):
+            root=ET.fromstring(z.read('ppt/slides/slide%d.xml'%n))
+            shapes=root.findall('.//p:cNvPr',NS)
+            ids={e.get('id'):e.get('name') for e in shapes}
+            must(len(ids)==len(shapes),'Duplicate PowerPoint object ID')
+            cells=pg.findall('./mxGraphModel/root/mxCell')
+            mx={e.get('id'):e for e in cells}
+            must(len(mx)==len(cells) and '1' in mx,'Bad draw.io object IDs')
+            for c in cells:
+                if c.get('id')!='0':must(c.get('parent') in mx,'Missing parent')
+                if c.get('vertex'):must(c.find('mxGeometry') is not None,'Vertex without bounds')
+                st=re.search(r'shape=stencil\(([^)]+)\)',c.get('style',''))
+                if st:
+                    markup=unquote(zlib.decompress(base64.b64decode(st[1]),-15).decode())
+                    test=ET.fromstring(markup)
+                    must(test.tag=='shape' and test.findall('foreground/path/move'),'Unreadable embedded stencil')
+            for k,grp in p.groups.items():
+                node='node-'+k
+                must(node in mx and ids.get(str(grp.shape_id))==node,'Missing group '+k)
+            ppt_labels=Counter(e.text for e in root.findall('.//a:t',NS) if e.text)
+            mx_labels=Counter(t for c in cells for t in c.get('value','').splitlines() if t)
+            expected=Counter(t for value in p.texts for t in value.splitlines() if t)
+            must(expected==ppt_labels==mx_labels,'Editable label mismatch across sources')
+            connectors={e.find('p:nvCxnSpPr/p:cNvPr',NS).get('name'):e for e in root.findall('.//p:cxnSp',NS)}
+            must(len(connectors)==sum(a[-1] for a in p.edges),'Unexpected PowerPoint leg count')
+            must(len(p.edges)==len([c for c in cells if c.get('edge')]),'Wrong draw.io edge count')
+            for key,src,dst,tip,legs in p.edges:
+                cid='edge-'+key
+                edge=mx[cid]
+                must(edge.get('source')=='node-'+src and edge.get('target')=='node-'+dst,'Incorrect draw.io ends '+cid)
+                must(('endArrow=block;' in edge.get('style'))==tip,'Incorrect draw.io arrow '+cid)
+                for j in range(1,legs+1):
+                    leg=connectors[cid+'.'+str(j)]
+                    if j==1:must(ids[leg.find('.//a:stCxn',NS).get('id')]=='node-'+src,'Bad source '+cid)
+                    if j==legs:must(ids[leg.find('.//a:endCxn',NS).get('id')]=='node-'+dst,'Bad target '+cid)
+                    must((leg.find('.//a:tailEnd',NS).get('type')=='triangle')==(j==legs and tip),'Bad arrowhead '+cid)
+        print(stem.name, 'verified labels, object IDs, sources, destinations, arrowheads and embedded stencils')
+
+def compact(s):
+    return ''.join(unicodedata.normalize('NFKC',s).split()).replace('\u00ad','')
+
+def render(stem,doc,out,proof):
+    exe=shutil.which('soffice') or shutil.which('libreoffice')
+    must(exe,'Provide LibreOffice or a compatible local PowerPoint renderer')
+    with tempfile.TemporaryDirectory() as prof:
+        subprocess.run([exe,'-env:UserInstallation='+Path(prof).resolve().as_uri(),'--headless',
+                        '--convert-to','pdf','--outdir',str(stem.parent),str(stem)+'.pptx'],
+                        capture_output=True,text=True,check=True,timeout=150)
+    with fitz.open(str(stem)+'.pdf') as pdf:
+        must(len(pdf)==len(doc.pages),'Unexpected PDF page count')
+        for i,(page,scene) in enumerate(zip(pdf,doc.pages),1):
+            must(abs(page.rect.width-doc.w)<.25 and abs(page.rect.height-doc.h)<.25,'Unexpected PDF size')
+            s=compact(page.get_text())
+            must('\ufffd' not in s,'Missing text glyphs')
+            missing=[t for label in scene.texts for t in label.splitlines() if compact(t) not in s]
+            must(not missing,'Inspect PDF for missing text, glyphs or clipping. Check '+str(missing))
+            for x0,y0,x1,y1,*_ in page.get_text('words'):
+                must(x0>=-1 and y0>=-1 and x1<=doc.w+1 and y1<=doc.h+1,'Printed text extends beyond page')
+            must(page.get_drawings() and not page.get_images(),'Check unexpected rasterisation')
+            if proof:dpi=round(72*1320/doc.w)
+            else:dpi=max(300,round(72*3000/doc.w))
+            suf=(f'-{i:02}' if len(pdf)>1 else '')+('-proof' if proof else '')
+            page.get_pixmap(dpi=dpi,alpha=False).save(str(stem)+suf+'.png')
+    for f in stem.parent.glob(stem.name+'*'):
+        if not proof or f.name.endswith('-proof.png'):shutil.copyfile(f,out/f.name)

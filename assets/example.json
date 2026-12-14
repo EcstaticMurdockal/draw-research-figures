@@ -1,0 +1,88 @@
+{
+  "slug": "picture-recall",
+  "brief": "Fictional methods example, no data or outcomes. M1 Each reader follows one study condition throughout eight word-picture pairs, six seconds per pair. M2 In the guess condition, show only the cue word for four seconds while the reader guesses the picture, then show the pair for two seconds. M3 In the other condition, show the whole pair for six seconds. M4 After 24 hours each reader names the picture associated with each word. M5 Compare the number correct per reader (0–8) between conditions.",
+  "required_text": {"retention interval":"24 hours","unit of analysis":"per reader","score scale":"0–8 correct"},
+  "nodes": {
+    "reader": {"title":"One condition\nper reader", "talk_title":"Each reader follows one routine", "source":"M1", "art":"people", "fill":null, "stroke":null},
+    "guess": {"title":"Guess the picture", "talk_title":"Guess the picture", "detail":"Word alone · 4 s", "source":"M2", "art":"think", "axis":"top"},
+    "reveal": {"title":"Reveal the pair","talk_title":"Reveal the pair", "detail":"Word + picture · 2 s", "source":"M2", "art":"reveal", "axis":"top"},
+    "study": {"title":"Study the pair", "detail":"Word + picture · 6 s", "source":"M3", "art":"cards"},
+    "test": {"title":"Name the picture", "talk_title":"Name the picture", "detail":"Only the word is shown", "talk_detail":"Word cue only", "source":"M4", "art":"write", "axis":"top", "fill":null,"stroke":null},
+    "score": {"title":"0–8 correct", "detail":"per reader", "source":"M5", "art":"record"},
+    "compare": {"title":"Compare scores", "talk_title":"Compare groups", "detail":"between groups", "talk_detail":"", "source":"M5", "art":"inspect","fill":null,"stroke":null}
+  },
+  "edges": {
+    "a":{"src":"reader","dst":"guess","meaning":"One assigned condition starts with a guess","source":"M1–M2"},
+    "b":{"src":"reader","dst":"study","meaning":"The other condition displays the pair immediately","source":"M1, M3"},
+    "c":{"src":"guess","dst":"reveal","meaning":"The pair is revealed after each guess","source":"M2"},
+    "d":{"src":"reveal","dst":"test","meaning":"After the study session, test the guess group","source":"M4"},
+    "e":{"src":"study","dst":"test","meaning":"Test the other group after the same interval","source":"M4"},
+    "f":{"src":"test","dst":"score","meaning":"Count pictures named correctly per reader","source":"M5"},
+    "g":{"src":"score","dst":"compare","meaning":"Keep groups distinct for the comparison","source":"M5"}
+  },
+  "art":{"underline":[["M2 72 Q44 2 98 51 L98 72 Q42 32 2 95 Z","ocean",null,0]]},
+  "paper":{
+    "size":[510,235],
+    "name":"Picture recall · Study design",
+    "caption":"Fictional design. Readers study eight pairings under one of two equal-time conditions. The same recall task is given to both groups after 24 hours. Scores are compared by condition.",
+    "panels":[
+      {"b":[106,5,245,97],"fill":"peach","title":"(a)  Guess before seeing the pair","color":"red","align":"left","size":13.5},
+      {"b":[106,133,245,97],"fill":"blue","title_box":[111,134.5,195,18],"title":"(b)  See the pair from the start","color":"ocean","align":"left","size":13.5},
+      {"b":[373,5,132,225],"fill":"mint","title":"(c)  24 hours later","color":"teal","size":13.5}
+    ],
+    "boxes":{
+      "reader":{"b":[5,65,82,102],"axis":"top","art_size":61,"font":"Nunito","size":10.2},
+      "guess":{"b":[116,29,98,65],"art_size":33,"size":9.7},
+      "reveal":{"b":[242,29,99,65],"art_size":33,"size":9.7},
+      "study":{"b":[146,158,169,62],"art_size":50,"size":11},
+      "test":{"b":[379,26,120,72],"art_size":40,"size":10.5},
+      "score":{"b":[384,116,110,40],"art_size":31,"size":10.5},
+      "compare":{"b":[379,174,120,48],"art_size":38,"size":9.2}
+    },
+    "routes":{
+      "a":{"via":[[98,99],[98,61.5]]},"b":{"via":[[98,133],[98,189]]},
+      "c":{"weight":1.8},"d":{"via":[[362,62]]},"e":{"via":[[362,189],[362,62]]},
+      "f":{"start":"B","end":"T"},"g":{"start":"B","end":"T"}
+    },
+    "extras":[
+      {"b":[4,12,94,43],"text":"Guess first or\nstudy the pair?","font":"Caveat","bold":true,"size":15.5},
+      {"b":[12,54,78,4],"art":"underline","overlay":true},
+      {"b":[7,184,82,32],"text":"Two groups,\nequal study time","size":8.5,"color":"soft","fill":"lilac","radius":5,"bold":true},
+      {"b":[154,105,23,23],"art":"timer"},
+      {"b":[181,105,139,23],"text":"8 pairs, 6 seconds per pair","size":9.4,"bold":true,"align":"left"},
+      {"b":[315,137,34,34],"art":"read"}
+    ]
+  },
+  "talk":{
+    "name":"Picture recall · Two study routines",
+    "caption":"Fictional design. Each reader studies all eight word-picture pairs under one condition. In the first group each four-second guess is followed by two seconds with the pair. Both groups take the same test the next day.",
+    "panels":[
+      {"b":[14,122,506,200],"fill":"peach","title":"A.  Guess first","title_box":[252,130,242,36],"align":"left","color":"red","size":27},
+      {"b":[540,122,406,200],"fill":"blue","title":"B.  See both","title_box":[557,130,132,36],"align":"left","color":"ocean","size":26},
+      {"b":[14,371,932,155],"fill":"mint","title":"24 hours\nlater","title_box":[29,401,137,79],"color":"teal","size":30}
+    ],
+    "boxes":{
+      "reader":{"b":[276,7,423,87],"size":20,"art_size":70},
+      "guess":{"b":[39,170,189,137],"art_size":68,"size":19,"detail_size":18},
+      "reveal":{"b":[280,170,218,137],"art_size":68,"size":21,"detail_size":18},
+      "study":{"b":[561,170,360,137],"size":23,"detail_size":18,"art_size":108},
+      "test":{"b":[200,391,273,115],"axis":"left","size":19,"detail_size":18,"art_size":85},
+      "score":{"b":[505,400,191,97],"size":19,"detail_size":18,"art_size":55},
+      "compare":{"b":[720,386,211,125],"axis":"top","size":20,"art_size":81}
+    },
+    "routes":{
+      "a":{"start":"B","end":"T","via":[[487.5,109],[133.5,109]],"weight":2.1},
+      "b":{"start":"B","end":"T","via":[[487.5,109],[741,109]],"weight":2.1},
+      "c":{"weight":3.3},
+      "d":{"start":"B","end":"T","via":[[389,347],[336.5,347]]},
+      "e":{"start":"B","end":"T","via":[[741,347],[336.5,347]]},
+      "f":{},"g":{}
+    },
+    "extras":[
+      {"b":[17,7,237,84],"text":"Guess first or\nstudy the pair?","font":"Caveat","bold":true,"size":33},
+      {"b":[47,92,182,7],"art":"underline"},
+      {"b":[734,14,58,62],"art":"timer"},
+      {"b":[795,7,161,78],"text":"8 pairs\n6 s per pair","size":20,"bold":true,"color":"soft"}
+    ]
+  }
+}
