@@ -13,31 +13,27 @@
 
 You review the scientific logic first. Then you see both layouts before export. [How technical details are checked](references/density.md)
 
-## Dengue prediction
+## Picture recall
 
-*Forecasting · Six experiments in Brazil* · [Figure specification](examples/dengue-prediction/dengue-prediction.json) · [Example prompt](#try-a-prompt)
+*Experimental design · Fictional example* · [Figure specification](assets/example.json) · [Example prompt](#draw-the-recall-experiment)
 
-Which model would you choose if large misses mattered most? The shared GRU had the lowest RMSE across all four history windows. The adaptive ensemble had the lowest MAE. The two plots show how close they came.
+**Does guessing first help you remember a picture?** Give each reader eight word–picture pairs and six seconds per pair. One group guesses for four seconds before seeing the pair for two. The other sees the pair for all six seconds.
 
-![One-month-ahead dengue forecasting across Brazil. A rolling timeline separates fitting, validation and scoring. The shared GRU uses each municipality’s own scale. The 50-municipality diagnostics and nationwide internal validation have separate results.](examples/dengue-prediction/dengue-prediction-paper.png)
+![The two study routines converge on a test 24 hours later. Each reader names the pictures from word cues and receives a score from zero to eight.](examples/picture-recall/picture-recall-paper.png)
 
 <details>
-<summary><strong>See the slide</strong> · Compare the two error metrics alongside the model</summary>
+<summary><strong>See the slide</strong> · The shared test moves below the two groups</summary>
 
-![The 16:9 version keeps the local and shared objectives, climate inputs and GRU readout on the left. The right column shows the ensemble weights, MAE and RMSE for four lookbacks.](examples/dengue-prediction/dengue-prediction-talk.png)
+![The two study conditions sit side by side above a common 24-hour recall test, with the same timing and score range as the paper figure.](examples/picture-recall/picture-recall-talk.png)
 
 </details>
 
 | Layout | Editable files | Exports |
 | --- | --- | --- |
-| Paper | [PowerPoint](examples/dengue-prediction/dengue-prediction-paper.pptx?raw=1) · [draw.io](examples/dengue-prediction/dengue-prediction-paper.drawio?raw=1) | [PDF](examples/dengue-prediction/dengue-prediction-paper.pdf) · [PNG](examples/dengue-prediction/dengue-prediction-paper.png) |
-| Slide | [PowerPoint](examples/dengue-prediction/dengue-prediction-talk.pptx?raw=1) · [draw.io](examples/dengue-prediction/dengue-prediction-talk.drawio?raw=1) | [PDF](examples/dengue-prediction/dengue-prediction-talk.pdf) · [PNG](examples/dengue-prediction/dengue-prediction-talk.png) |
+| Paper | [PowerPoint](examples/picture-recall/picture-recall-paper.pptx?raw=1) · [draw.io](examples/picture-recall/picture-recall-paper.drawio?raw=1) | [PDF](examples/picture-recall/picture-recall-paper.pdf) · [PNG](examples/picture-recall/picture-recall-paper.png) |
+| Slide | [PowerPoint](examples/picture-recall/picture-recall-talk.pptx?raw=1) · [draw.io](examples/picture-recall/picture-recall-talk.drawio?raw=1) | [PDF](examples/picture-recall/picture-recall-talk.pdf) · [PNG](examples/picture-recall/picture-recall-talk.png) |
 
-**How to read the evidence**
-
-Experiments 1–5 used a fixed sample of 50 municipalities. The 23.0–24.5% reduction in pooled MAE compares shared and local GRUs in that sample. Experiment 6 compared four history-only approaches in all 5,570 municipalities. It reused the 2019–2023 targets, so future-period validation remains open.
-
-The plots show two of the four national approaches. Each point averages three run-level scores from Table 6B. The filled circles mark the shared GRU and the open diamonds mark the adaptive ensemble. The tables give the exact means. The plots omit variation across runs.
+**What stays the same?** Both groups spend 48 seconds studying. A day later, each reader sees only the words and names the matching pictures. The score is the number correct out of eight. This fictional design leaves the outcome open.
 
 ## Access Is Not Use
 
@@ -65,26 +61,6 @@ A clinic has one hour of follow-up time. Two patients already receive 30 minutes
 
 **Handwritten equations.** [CuteNote](https://github.com/EmteeWhy/CuteNote) sets the upright equations and headings. The renderer uses the bundled [regular](assets/fonts/CuteNote/CuteNote-Regular.ttf) and [bold](assets/fonts/CuteNote/CuteNote-Bold.ttf) faces under the [SIL Open Font License](assets/fonts/CuteNote/OFL.txt). Install both faces locally to match the PDF when editing in draw.io.
 
-## Picture recall
-
-*Experimental design · Fictional example* · [Figure specification](assets/example.json)
-
-Both groups study eight word–picture pairs. One group spends four seconds guessing and two seconds seeing each pair. The other sees the pair for all six seconds. Everyone takes the same test 24 hours later.
-
-![The two study routines converge on a test 24 hours later. Each reader names the pictures from word cues and receives a score from zero to eight.](examples/picture-recall/picture-recall-paper.png)
-
-<details>
-<summary><strong>See the slide</strong> · The shared test moves below the two groups</summary>
-
-![The two study conditions sit side by side above a common 24-hour recall test, with the same timing and score range as the paper figure.](examples/picture-recall/picture-recall-talk.png)
-
-</details>
-
-| Layout | Editable files | Exports |
-| --- | --- | --- |
-| Paper | [PowerPoint](examples/picture-recall/picture-recall-paper.pptx?raw=1) · [draw.io](examples/picture-recall/picture-recall-paper.drawio?raw=1) | [PDF](examples/picture-recall/picture-recall-paper.pdf) · [PNG](examples/picture-recall/picture-recall-paper.png) |
-| Slide | [PowerPoint](examples/picture-recall/picture-recall-talk.pptx?raw=1) · [draw.io](examples/picture-recall/picture-recall-talk.drawio?raw=1) | [PDF](examples/picture-recall/picture-recall-talk.pdf) · [PNG](examples/picture-recall/picture-recall-talk.png) |
-
 ## State feedback
 
 *Model architecture · Fictional example* · [Figure specification](assets/model.json)
@@ -107,24 +83,21 @@ The encoder packs the input into a state. The readout inspects it. The dashed te
 
 ## Try a prompt
 
-Download and unzip the repository. Open the folder in an AI coding agent that can read files and run Python. Ask it to follow [SKILL.md](SKILL.md) and attach your research notes. If you’ve already installed the skill, invoke `$draw-research-figures` directly.
+Download and unzip the repository. Open the folder in an AI coding agent that can read files and run Python. Ask it to follow [SKILL.md](SKILL.md) using a bundled example. Keep your own research notes and exports in a separate private workspace. If you’ve already installed the skill, invoke `$draw-research-figures` directly.
 
-### Recreate the forecasting figure
+### Draw the recall experiment
 
-Try this with the [included data and equations](examples/dengue-prediction/dengue-prediction.json). The example reproduces the figures from reported results. Training the forecasting models would require separate data and code.
+Try this with the [fictional study](assets/example.json). You can test both layouts without supplying any research files.
 
 ```text
-Use $draw-research-figures with the Dengue prediction example.
-Keep the data, rolling split, model internals and all six experiments
-in one diagram. Show where the city-specific scales enter the forecast
-and how the climate branch differs from the history-only model.
+Use $draw-research-figures with assets/example.json.
+Give each reader one study routine and eight word–picture pairs.
+Show how the two routines divide the same six seconds per pair.
+Bring both paths to a word-only test 24 hours later.
+Score each reader from 0 to 8 and leave the group results open.
 
-Keep the 50-municipality comparison separate from national validation.
-Plot G0 and the adaptive ensemble from the two supplied matrices.
-Let readers check the four lookbacks against the exact means.
-
-First show me the equations and evidence behind the arrows.
-After I approve them, preview both the paper and the 16:9 layout.
+First check the timing and arrows with me. After I approve them,
+preview a paper figure and a separate 16:9 slide for review.
 ```
 
 ### Explain the hearing-aid mechanism
@@ -167,9 +140,8 @@ python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install "python-pptx>=1,<2" Pillow PyMuPDF fonttools
 
-python3 -B scripts/figure.py examples/dengue-prediction/dengue-prediction.json out/dengue --final
-python3 -B scripts/figure.py examples/access-is-not-use/access-is-not-use.json out/aftercare --final
 python3 -B scripts/figure.py assets/example.json out/recall --final
+python3 -B scripts/figure.py examples/access-is-not-use/access-is-not-use.json out/aftercare --final
 python3 -B scripts/figure.py assets/model.json out/feedback --final
 ```
 
