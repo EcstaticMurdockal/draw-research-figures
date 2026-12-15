@@ -1,7 +1,7 @@
 interface:
   display_name: Draw Research Figures
   short_description: Draw detailed comic research diagrams with editable equations
-  # To try this prompt with fictional data, use the picture recall study in assets/example.json.
+  # For a published study, try examples/transformer/transformer.json.
   default_prompt: Use $draw-research-figures to draw my complete method with formulas,
     internal diagrams and results. Pause for logic approval, then for both layouts.
   icon_small: assets/icon.svg

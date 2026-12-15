@@ -13,27 +13,29 @@
 
 You review the scientific logic first. Then you see both layouts before export. [How technical details are checked](references/density.md)
 
-## Picture recall
+## Attention Is All You Need
 
-*Experimental design · Fictional example* · [Figure specification](assets/example.json) · [Example prompt](#draw-the-recall-experiment)
+**Vaswani et al. (2017)** · [Paper](https://arxiv.org/pdf/1706.03762v7) · [Figure specification](examples/transformer/transformer.json) · [Example prompt](#draw-the-transformer)
 
-**Does guessing first help you remember a picture?** Give each reader eight word–picture pairs and six seconds per pair. One group guesses for four seconds before seeing the pair for two. The other sees the pair for all six seconds.
+**How can a Transformer train on a whole sentence at once and still translate one token at a time?** Follow the word *making* to *more difficult* in the encoder. Then look at the red crosses in the decoder. They mark future positions that each query cannot see. During translation, the green dashed arrow carries each new token back to the decoder.
 
-![The two study routines converge on a test 24 hours later. Each reader names the pictures from word cues and receives a score from zero to eight.](examples/picture-recall/picture-recall-paper.png)
+![The original Transformer has six encoder layers and six decoder layers. One attention head is expanded into scores, masking, softmax and a weighted sum. The bottom row connects the training schedule to translation scores and a study of head count.](examples/transformer/transformer-paper.png)
 
 <details>
-<summary><strong>See the slide</strong> · The shared test moves below the two groups</summary>
+<summary><strong>See the 16:9 slide</strong> · Follow a token through the decoder</summary>
 
-![The two study conditions sit side by side above a common 24-hour recall test, with the same timing and score range as the paper figure.](examples/picture-recall/picture-recall-talk.png)
+![The slide places the data and training setup on the left, the encoder, decoder and causal mask in the center, and BLEU, compute estimates and parsing F1 on the right.](examples/transformer/transformer-talk.png)
 
 </details>
 
 | Layout | Editable files | Exports |
 | --- | --- | --- |
-| Paper | [PowerPoint](examples/picture-recall/picture-recall-paper.pptx?raw=1) · [draw.io](examples/picture-recall/picture-recall-paper.drawio?raw=1) | [PDF](examples/picture-recall/picture-recall-paper.pdf) · [PNG](examples/picture-recall/picture-recall-paper.png) |
-| Slide | [PowerPoint](examples/picture-recall/picture-recall-talk.pptx?raw=1) · [draw.io](examples/picture-recall/picture-recall-talk.drawio?raw=1) | [PDF](examples/picture-recall/picture-recall-talk.pdf) · [PNG](examples/picture-recall/picture-recall-talk.png) |
+| Paper | [PowerPoint](examples/transformer/transformer-paper.pptx?raw=1) · [draw.io](examples/transformer/transformer-paper.drawio?raw=1) | [PDF](examples/transformer/transformer-paper.pdf) · [PNG](examples/transformer/transformer-paper.png) |
+| Slide | [PowerPoint](examples/transformer/transformer-talk.pptx?raw=1) · [draw.io](examples/transformer/transformer-talk.drawio?raw=1) | [PDF](examples/transformer/transformer-talk.pdf) · [PNG](examples/transformer/transformer-talk.png) |
 
-**What stays the same?** Both groups spend 48 seconds studying. A day later, each reader sees only the words and names the matching pictures. The score is the number correct out of eight. This fictional design leaves the outcome open.
+**Do more heads help?** In panel F, the authors kept the model width at 512. On the English–German development set, BLEU rose from 24.9 with one head to 25.8 with eight. Sixteen heads tied that score. With 32, it fell to 25.4. Panel E reports a separate test on newstest2014, where Transformer Big scored 28.4, 2.04 BLEU above the ConvS2S ensemble.
+
+**A note on the source.** Both layouts use the English–French score of 41.8 from Table 2 of [arXiv v7](https://arxiv.org/pdf/1706.03762v7). Section 6.1 of that version and the [2017 conference paper](https://papers.nips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf) give 41.0. The scores come from the paper. The mask illustrates which positions are visible.
 
 ## Access Is Not Use
 
@@ -85,19 +87,23 @@ The encoder packs the input into a state. The readout inspects it. The dashed te
 
 Download and unzip the repository. Open the folder in an AI coding agent that can read files and run Python. Ask it to follow [SKILL.md](SKILL.md) using a bundled example. Keep your own research notes and exports in a separate private workspace. If you’ve already installed the skill, invoke `$draw-research-figures` directly.
 
-### Draw the recall experiment
+### Draw the Transformer
 
-Try this with the [fictional study](assets/example.json). You can test both layouts without supplying any research files.
+Try this with the [bundled specification](examples/transformer/transformer.json) and the [paper](https://arxiv.org/pdf/1706.03762v7).
 
 ```text
-Use $draw-research-figures with assets/example.json.
-Give each reader one study routine and eight word–picture pairs.
-Show how the two routines divide the same six seconds per pair.
-Bring both paths to a word-only test 24 hours later.
-Score each reader from 0 to 8 and leave the group results open.
+Use $draw-research-figures to explain the original Transformer.
+Use examples/transformer/transformer.json and Vaswani et al., arXiv v7.
+Trace the encoder example from Figure 3. Show where Q, K and V come
+from in cross-attention. Expand one masked decoder head and show
+why the decoder can train in parallel and generate one token at a time.
 
-First check the timing and arrows with me. After I approve them,
-preview a paper figure and a separate 16:9 slide for review.
+Compare Base and Big on WMT 2014. Keep the head-count experiment
+on newstest2013 separate from the test results and the parsing task.
+Flag the English–French discrepancy between Table 2 and section 6.1.
+
+Check the model and results with me first. Then show me a paper figure
+and a 16:9 slide before exporting both in PPTX, draw.io, PDF and PNG.
 ```
 
 ### Explain the hearing-aid mechanism
@@ -140,7 +146,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install "python-pptx>=1,<2" Pillow PyMuPDF fonttools
 
-python3 -B scripts/figure.py assets/example.json out/recall --final
+python3 -B scripts/figure.py examples/transformer/transformer.json out/transformer --final
 python3 -B scripts/figure.py examples/access-is-not-use/access-is-not-use.json out/aftercare --final
 python3 -B scripts/figure.py assets/model.json out/feedback --final
 ```
