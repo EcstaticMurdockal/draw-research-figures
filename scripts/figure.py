@@ -119,7 +119,9 @@ def node(p,key,n,pos,s,custom,talk):
         require(side in ('left','top','right'),f'Invalid art axis on {key}')
         if side=='top':
             q=opt('art_size',min(tw,th-total-gap))
-            ab=[x+(w-q)/2,ty+(th-total-gap-q)/2,q,q]
+            aw=opt('art_width',q)
+            require(aw>0,f'{key}: use a positive illustration width')
+            ab=[x+(w-aw)/2,ty+(th-total-gap-q)/2,aw,q]
             ty=ab[1]+q+gap
             th=total
         else:
@@ -128,7 +130,7 @@ def node(p,key,n,pos,s,custom,talk):
             if side=='left':tx+=q+gap
             tw-=q+gap
         require(q>0 and tw>0,f'{key}: enlarge the area for the illustration')
-        if min(ab[0]-x,ab[1]-y,x+w-ab[0]-q,y+h-ab[1]-q)<-.1:p.issues.append(f'{key}: art exceeds node')
+        if min(ab[0]-x,ab[1]-y,x+w-ab[0]-ab[2],y+h-ab[1]-ab[3])<-.1:p.issues.append(f'{key}: art exceeds node')
         parts.append(p.picture(pic,ab,custom,parent))
     ty+=(th-total)/2
     if ty<y+pad-.75 or ty+total>y+h-pad+.75:p.issues.append(f'{key}: increase height or reduce line count')
@@ -157,6 +159,10 @@ def compose(doc,spec,v,which,i):
     for j,obj in enumerate(v.get('panels',[])):
         x,y,w,h=b=obj['b']
         bound('panel',b)
+        if 'art' in obj:
+            require(set(obj)=={'art','b'}, 'Use a separate panel for background art and headings')
+            p.picture(obj['art'],b,custom)
+            continue
         p.box(b,obj.get('fill','blue'),obj.get('stroke','soft'),obj.get('weight',.8*s),obj.get('radius',7*s),obj.get('dash',False),name='Region | '+obj.get('title',str(j)))
         if 'title' in obj:
             index='heading:'+str(j)
@@ -165,11 +171,15 @@ def compose(doc,spec,v,which,i):
             label({**obj,'text':obj['title'],'b':tb,'fill':None},index,13*s,'Caveat',True)
     for key,pos in boxes.items():
         bound(key,pos['b'])
+        if v.get('math_font') and pos.get('math_detail',ns[key].get('math_detail')):
+            pos={'detail_font':v['math_font'],**pos}
         node(p,key,ns[key],pos,s,custom,talk)
     for key,item in v.get('inset_boxes',{}).items():
         pos=object_at(item)
         bound(key,pos['b'])
         parts['inset:'+key]=pos['b']
+        if v.get('math_font') and spec['insets'][key]['type']=='equation':
+            pos={'font':v['math_font'],**pos}
         insets.draw(p,key,spec['insets'],pos,s)
     tracks=[]
     for key,r in v.get('routes',{}).items():

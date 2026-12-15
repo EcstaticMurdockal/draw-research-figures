@@ -1,11 +1,26 @@
-"""Package the original open, installable Caveat and Nunito faces as uncompressed EOT."""
+"""Package the original open, installable Caveat, CuteNote and Nunito faces as uncompressed EOT."""
 from pathlib import Path
 from struct import pack, pack_into
+from functools import lru_cache
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.opc.package import Part
 from pptx.opc.packuri import PackURI
 from pptx.oxml.ns import qn
 from pptx.oxml.xmlchemy import OxmlElement
+
+CUTE_DIR = Path(__file__).resolve().parent.parent/'assets'/'fonts'/'CuteNote'
+
+@lru_cache(None)
+def cute_face(bold):
+    from fontTools.ttLib import TTFont
+    style = 'Bold' if bold else 'Regular'
+    path = CUTE_DIR/('CuteNote-'+style+'.ttf')
+    if not path.is_file():
+        raise FileNotFoundError(f'Missing {path}. Restore the bundled CuteNote family and its OFL.txt.')
+    with TTFont(path) as font:
+        if font['name'].getDebugName(1) != 'CuteNote' or font['name'].getDebugName(2) != style:
+            raise ValueError(f'Unexpected font family or style at {path}')
+        return str(path), frozenset(font.getBestCmap())
 
 def as_eot(tt,data):
     # W3C EOT section 3.2. Keep full character coverage for later edits.
@@ -31,7 +46,7 @@ def embed(prs,used,resolve):
     root=prs._element
     block=OxmlElement('p:embeddedFontLst')
     idx=0
-    for family in sorted(used.intersection({'Caveat','Nunito'})):
+    for family in sorted(used.intersection({'Caveat','CuteNote','Nunito'})):
         item=OxmlElement('p:embeddedFont')
         label=OxmlElement('p:font')
         label.set('typeface',family)

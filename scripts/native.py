@@ -14,7 +14,7 @@ from pptx.dml.color import RGBColor
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.oxml.ns import qn
 from illustrations import art, commands, INK
-from fonts import embed
+from fonts import embed, cute_face
 
 PALETTE=dict(blue='E6F1FF', peach='FCE7D9', mint='E3F5EC', lilac='EFEAFB', yellow='FFF2CB',
              paper='FFFEFB', white='FFFFFF', ink=INK, grey='F3F4FA', soft='464C65',
@@ -94,6 +94,7 @@ def stencil(key,paths):
 
 @lru_cache(None)
 def font_file(family,bold):
+    if family=='CuteNote':return cute_face(bold)[0]
     style='Bold' if bold else 'Regular'
     return subprocess.check_output(['fc-match','-f','%{file}',family+':style='+style],text=True)
 
@@ -184,9 +185,14 @@ class Canvas:
 
     def text(self,t,b,size,font='Nunito',bold=False,c=INK,align='center',parent=None,name='Label',runs=None):
         font=face(t,font)
+        if font=='CuteNote':
+            cmap=cute_face(bold)[1]
+            missing=sorted({c for c in t if not c.isspace() and ord(c) not in cmap})
+            if missing:raise ValueError(f'{name}: CuteNote lacks {missing}. Choose a covering face for the whole label.')
         self.doc.fonts.add(font)
         # Allow room for broader fallback lettering in the browser.
-        web_face={'Caveat':'Caveat, Comic Sans MS, cursive','Nunito':'Nunito, Segoe UI, Arial, sans-serif',
+        web_face={'CuteNote':'CuteNote, Shantell Sans, Segoe Print, Arial, sans-serif',
+                  'Caveat':'Caveat, Comic Sans MS, cursive','Nunito':'Nunito, Segoe UI, Arial, sans-serif',
                   'Noto Sans CJK SC':'Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif'}.get(font,font)
         web_size=size
         if font=='Caveat':
@@ -214,6 +220,7 @@ class Canvas:
                 r.font.name=font
                 r.font.size=Pt(size)
                 r.font.bold=bold
+                if font=='CuteNote':r.font.italic=False
                 r.font.color.rgb=rgb(c)
                 if kind:
                     r._r.get_or_add_rPr().set('baseline','-23500' if kind=='sub' else '32000')

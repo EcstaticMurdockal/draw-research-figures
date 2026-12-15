@@ -4,7 +4,7 @@ from collections import Counter
 from urllib.parse import unquote
 from html import unescape
 from xml.etree import ElementTree as ET
-import base64, re, shutil, subprocess, tempfile, unicodedata, zipfile, zlib
+import os, base64, re, shutil, subprocess, tempfile, unicodedata, zipfile, zlib
 import fitz
 
 NS={'p':'http://schemas.openxmlformats.org/presentationml/2006/main',
@@ -89,11 +89,25 @@ def render(stem,doc,out,proof):
     exe=shutil.which('soffice') or shutil.which('libreoffice')
     must(exe,'Provide LibreOffice or a compatible local PowerPoint renderer')
     with tempfile.TemporaryDirectory() as prof:
+        env=os.environ.copy()
+        if 'CuteNote' in doc.fonts:
+            # Expose the bundled TTFs to this conversion only. Do not install fonts.
+            from fonts import CUTE_DIR
+            cfg=ET.Element('fontconfig')
+            ET.SubElement(cfg,'include',ignore_missing='yes').text=env.get('FONTCONFIG_FILE','/etc/fonts/fonts.conf')
+            ET.SubElement(cfg,'dir').text=str(CUTE_DIR)
+            ET.SubElement(cfg,'cachedir').text=str(Path(prof)/'cache')
+            conf=Path(prof)/'fonts.conf'
+            ET.ElementTree(cfg).write(conf,encoding='utf-8',xml_declaration=True)
+            env['FONTCONFIG_FILE']=str(conf)
         subprocess.run([exe,'-env:UserInstallation='+Path(prof).resolve().as_uri(),'--headless',
                         '--convert-to','pdf','--outdir',str(stem.parent),str(stem)+'.pptx'],
-                        capture_output=True,text=True,check=True,timeout=150)
+                        capture_output=True,text=True,check=True,timeout=150,env=env)
     with fitz.open(str(stem)+'.pdf') as pdf:
         must(len(pdf)==len(doc.pages),'Unexpected PDF page count')
+        if 'CuteNote' in doc.fonts:
+            must(any('CuteNote' in face[3] for page in pdf for face in page.get_fonts()),
+                 'The renderer substituted CuteNote. Check the fontconfig path before delivery.')
         for i,(page,scene) in enumerate(zip(pdf,doc.pages),1):
             must(abs(page.rect.width-doc.w)<.25 and abs(page.rect.height-doc.h)<.25,'Unexpected PDF size')
             s=compact(page.get_text())

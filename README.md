@@ -43,14 +43,14 @@ The plots show two of the four national approaches. Each point averages three ru
 
 *Mechanism · Health economics* · [Figure specification](examples/access-is-not-use/access-is-not-use.json) · [Example prompt](#explain-the-hearing-aid-mechanism)
 
-A subsidy can help more people buy hearing aids. When a new user asks for a follow-up visit, does an existing user lose care? The two calendars show why that depends on clinic capacity.
+A clinic has one hour of follow-up time. Two patients already receive 30 minutes each. When a third patient arrives, who gives up time? The paper diagram connects that booking decision to the subsidy, the benefits patients expect and their decision to buy a hearing aid.
 
-![A hearing-aid subsidy lowers the net price and may increase adoption. If the clinic has spare appointments, existing care can stay the same. If the clinic is full and capacity is fixed, support per unit of load falls as weighted caseload rises.](examples/access-is-not-use/access-is-not-use-paper.png)
+![The subsidy affects adoption. At a fully booked clinic, a larger weighted caseload lowers the support each unit of demand receives. A feedback arrow links expected benefit to purchase. A curve, three ways of dividing an hour and the marginal loss formula explain the consequences.](examples/access-is-not-use/access-is-not-use-paper.png)
 
 <details>
-<summary><strong>See the slide</strong> · Follow the patient’s question from the counter to two possible answers</summary>
+<summary><strong>See the slide</strong> · Follow a patient to the clinic and compare the appointments</summary>
 
-![A patient asks “Any openings?” The guide points to an open slot or a full calendar. The equation h = K/D applies to the full, fixed-capacity case.](examples/access-is-not-use/access-is-not-use-talk.png)
+![A patient asks about a follow-up appointment. Spare slots allow existing visits to continue. At full capacity, h = K/D. The appointment book shows B, A and a new patient sharing sixty minutes.](examples/access-is-not-use/access-is-not-use-talk.png)
 
 </details>
 
@@ -59,7 +59,11 @@ A subsidy can help more people buy hearing aids. When a new user asks for a foll
 | Paper | [PowerPoint](examples/access-is-not-use/access-is-not-use-paper.pptx?raw=1) · [draw.io](examples/access-is-not-use/access-is-not-use-paper.drawio?raw=1) | [PDF](examples/access-is-not-use/access-is-not-use-paper.pdf) · [PNG](examples/access-is-not-use/access-is-not-use-paper.png) |
 | Slide | [PowerPoint](examples/access-is-not-use/access-is-not-use-talk.pptx?raw=1) · [draw.io](examples/access-is-not-use/access-is-not-use-talk.drawio?raw=1) | [PDF](examples/access-is-not-use/access-is-not-use-talk.pdf) · [PNG](examples/access-is-not-use/access-is-not-use-talk.png) |
 
-The calendar marks are illustrative. The model holds allocation weights fixed when comparing how much follow-up care existing users receive.
+**Follow the green dashed arrow.** Buyers anticipate the benefit of follow-up care when deciding whether to purchase. When the clinic is full, an increase in weighted caseload reduces the time available per unit of load at fixed capacity. The model holds booking weights fixed within each rule.
+
+**Compare the two booking rules.** With equal shares, both current patients give up 10 minutes. If B keeps 30 minutes, A gives up 15. The curve and the 60-minute example illustrate the model. The slide lets you track A’s visit from 30 minutes to 20 under equal sharing, or to 15 if B keeps the original appointment.
+
+**Handwritten equations.** [CuteNote](https://github.com/EmteeWhy/CuteNote) sets the upright equations and headings. The renderer uses the bundled [regular](assets/fonts/CuteNote/CuteNote-Regular.ttf) and [bold](assets/fonts/CuteNote/CuteNote-Bold.ttf) faces under the [SIL Open Font License](assets/fonts/CuteNote/OFL.txt). Install both faces locally to match the PDF when editing in draw.io.
 
 ## Picture recall
 
@@ -137,17 +141,26 @@ Compare a clinic with spare appointments to one that is fully booked.
 In the second case, hold capacity K fixed. As weighted caseload D rises,
 support per unit of load falls (h = K/D). Existing users may get less care.
 
-Keep the formula on the fully booked branch. Label this as a model
+Use the hearing-aid example's specification for the equations.
+On the paper figure, connect expected benefit back to purchase.
+Include the adequacy curve, the marginal loss to existing users and
+three ways to split 60 minutes among B, A and a new patient.
+Keep the positive intercept and label the curve as illustrative.
+
+For one 16:9 slide, follow a patient to the clinic. Show the price,
+purchase condition, weighted caseload and three appointment rows.
+Use upright CuteNote for formulas. Show how A’s minutes change.
+Keep h = K/D on the fully booked branch. Label both views as a model
 mechanism. Show me the logic first, then let me review both layouts.
 ```
 
 **Check the logic first.** An arrow straight from “more hearing aids” to “less care” would hide the assumption that new visits compete for scarce appointments.
 
-**Review both layouts next.** Look for the equation beside the full calendar in each preview. If it sits above both calendars, readers could easily apply it to the wrong case.
+**Review both layouts next.** Trace expected benefit back to purchase on the paper figure. Check that each allocation sums to 60 minutes and that the slide puts the equation beside the full calendar.
 
 ## Build locally
 
-To reproduce the figures in the gallery, run the following commands from the repository root. These commands use a Bash shell and Python 3.10 or newer. Make sure `fc-match` (Fontconfig) and `soffice` (LibreOffice) are on your path. The examples use **Caveat** for headings and **Nunito** for labels. Install the regular and bold faces for matching typography. The equations use **Liberation Serif**. The example PowerPoints include the [open fonts](docs/font-licenses.txt).
+To reproduce the figures in the gallery, run the following commands from the repository root. These commands use a Bash shell and Python 3.10 or newer. Make sure `fc-match` (Fontconfig) and `soffice` (LibreOffice) are on your path. Install **Nunito** and **Caveat** in regular and bold, plus **Liberation Serif** to match the earlier examples. The PowerPoint files embed the handwriting and label fonts. See the [font licenses](docs/font-licenses.txt).
 
 ```bash
 python3 -m venv .venv
